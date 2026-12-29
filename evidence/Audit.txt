@@ -1,0 +1,278 @@
+import Extremal
+example : P268.Claim := P268.extremal
+#print P268.Claim
+#print P268.Sharp
+#print P268.SingleCycle
+#print P268.Can
+#print P268.demand
+#print P268.Active
+#print P268.Enough
+#print P268.Wins
+#print P268.target
+#print P268.treeTarget
+#check @P268.enoughMono
+#print axioms P268.enoughMono
+#check @P268.later
+#print axioms P268.later
+#check @P268.firstTime
+#print axioms P268.firstTime
+#check @P268.winsIffCertificate
+#print axioms P268.winsIffCertificate
+#check @P268.mustHit
+#print axioms P268.mustHit
+#check @P268.hitCount
+#print axioms P268.hitCount
+#check @P268.disjointLower
+#print axioms P268.disjointLower
+#check @P268.Forest.basic
+#print axioms P268.Forest.basic
+#check @P268.Forest.tight
+#print axioms P268.Forest.tight
+#check @P268.childDegree
+#print axioms P268.childDegree
+#check @P268.cycleDegree
+#print axioms P268.cycleDegree
+#check @P268.oneSlack
+#print axioms P268.oneSlack
+#check @P268.twoSlack
+#print axioms P268.twoSlack
+#check @P268.Blocks.high
+#print axioms P268.Blocks.high
+#check @P268.Blocks.low
+#print axioms P268.Blocks.low
+#check @P268.allOne
+#print axioms P268.allOne
+#check @P268.anchored
+#print axioms P268.anchored
+#check @P268.freeCycle
+#print axioms P268.freeCycle
+#check @P268.casesToUpper
+#print axioms P268.casesToUpper
+#check @P268.scheduleBound
+#print axioms P268.scheduleBound
+#check @P268.basePlan
+#print axioms P268.basePlan
+#check @P268.Plan.lower
+#print axioms P268.Plan.lower
+#check @P268.optimalEntry
+#print axioms P268.optimalEntry
+#check @P268.entryDiff
+#print axioms P268.entryDiff
+#check @P268.floor_param
+#print axioms P268.floor_param
+#check @P268.q_eq
+#print axioms P268.q_eq
+#check @P268.param_interval
+#print axioms P268.param_interval
+#check @P268.q_interval
+#print axioms P268.q_interval
+#check @P268.thresh_degree
+#print axioms P268.thresh_degree
+#check @P268.thresh_pos
+#print axioms P268.thresh_pos
+#check @P268.thresh_le
+#print axioms P268.thresh_le
+#check @P268.thresh_one
+#print axioms P268.thresh_one
+#check @P268.thresh_q
+#print axioms P268.thresh_q
+#check @P268.thresh_two_high
+#print axioms P268.thresh_two_high
+#check @P268.thresh_two_low
+#print axioms P268.thresh_two_low
+#check @P268.param_reciprocal
+#print axioms P268.param_reciprocal
+#check @P268.param_one
+#print axioms P268.param_one
+#check @P268.param_half
+#print axioms P268.param_half
+#check @P268.param_third
+#print axioms P268.param_third
+#check @P268.target_delta
+#print axioms P268.target_delta
+#check @P268.supportRound
+#print axioms P268.supportRound
+#check @P268.wins_closed
+#print axioms P268.wins_closed
+#check @P268.can_closed
+#print axioms P268.can_closed
+#check @P268.enough_card
+#print axioms P268.enough_card
+#check @P268.demand_eq
+#print axioms P268.demand_eq
+#check @P268.demand_bound
+#print axioms P268.demand_bound
+#check @P268.Cycle.walkSplit
+#print axioms P268.Cycle.walkSplit
+#check @P268.Cycle.walkBase
+#print axioms P268.Cycle.walkBase
+#check @P268.Cycle.walkCut
+#print axioms P268.Cycle.walkCut
+#check @P268.Cycle.goodOfWalk
+#print axioms P268.Cycle.goodOfWalk
+#check @P268.Cycle.tailHead
+#print axioms P268.Cycle.tailHead
+#check @P268.Cycle.path
+#print axioms P268.Cycle.path
+#check @P268.Cycle.pivot
+#print axioms P268.Cycle.pivot
+#check @P268.Cycle.partition
+#print axioms P268.Cycle.partition
+#check @P268.Cycle.charge
+#print axioms P268.Cycle.charge
+#check @P268.Cycle.schedule
+#print axioms P268.Cycle.schedule
+#check @P268.Branch.holds_nil
+#print axioms P268.Branch.holds_nil
+#check @P268.Branch.holds_cons
+#print axioms P268.Branch.holds_cons
+#check @P268.Branch.holds_append
+#print axioms P268.Branch.holds_append
+#check @P268.Branch.Frame.fire
+#print axioms P268.Branch.Frame.fire
+#check @P268.Branch.childPlan
+#print axioms P268.Branch.childPlan
+#check @P268.Branch.Tag.small
+#print axioms P268.Branch.Tag.small
+#check @P268.Branch.Tag.prepend
+#print axioms P268.Branch.Tag.prepend
+#check @P268.Branch.rootPlan
+#print axioms P268.Branch.rootPlan
+#check @P268.Branch.blockPlan
+#print axioms P268.Branch.blockPlan
+#check @P268.Branch.readyZero
+#print axioms P268.Branch.readyZero
+#check @P268.Branch.readyPair
+#print axioms P268.Branch.readyPair
+#check @P268.Branch.counts
+#print axioms P268.Branch.counts
+#check @P268.Branch.costBase
+#print axioms P268.Branch.costBase
+#check @P268.Branch.upper
+#print axioms P268.Branch.upper
+#check @P268.Branch.responsiveTight
+#print axioms P268.Branch.responsiveTight
+#check @P268.Branch.treeCases
+#print axioms P268.Branch.treeCases
+#check @P268.Branch.treeBudget
+#print axioms P268.Branch.treeBudget
+#check @P268.Branch.treeUpper
+#print axioms P268.Branch.treeUpper
+#check @P268.single_edges
+#print axioms P268.single_edges
+#check @P268.degree_total
+#print axioms P268.degree_total
+#check @P268.grow_step
+#print axioms P268.grow_step
+#check @P268.roots_sub
+#print axioms P268.roots_sub
+#check @P268.extend
+#print axioms P268.extend
+#check @P268.distinct_bound
+#print axioms P268.distinct_bound
+#check @P268.incidence
+#print axioms P268.incidence
+#check @P268.full
+#print axioms P268.full
+#check @P268.bare_ok
+#print axioms P268.bare_ok
+#check @P268.decompose
+#print axioms P268.decompose
+#check @P268.Cycle.cutUnique
+#print axioms P268.Cycle.cutUnique
+#check @P268.Cycle.edgeMem
+#print axioms P268.Cycle.edgeMem
+#check @P268.Cycle.edgeHeads
+#print axioms P268.Cycle.edgeHeads
+#check @P268.Cycle.nextUnique
+#print axioms P268.Cycle.nextUnique
+#check @P268.Cycle.prevUnique
+#print axioms P268.Cycle.prevUnique
+#check @P268.Cycle.pairAt
+#print axioms P268.Cycle.pairAt
+#check @P268.Cycle.chainAdj
+#print axioms P268.Cycle.chainAdj
+#check @P268.Cycle.adjOfEdge
+#print axioms P268.Cycle.adjOfEdge
+#check @P268.Cycle.outList
+#print axioms P268.Cycle.outList
+#check @P268.Cycle.ring
+#print axioms P268.Cycle.ring
+#check @P268.common_edge
+#print axioms P268.common_edge
+#check @P268.single_of_count
+#print axioms P268.single_of_count
+#check @P268.iso_lower
+#print axioms P268.iso_lower
+#check @P268.transfer_cycle
+#print axioms P268.transfer_cycle
+#check @P268.transfer_tree
+#print axioms P268.transfer_tree
+#check @P268.cycle_count
+#print axioms P268.cycle_count
+#check @P268.cycle_single
+#print axioms P268.cycle_single
+#check @P268.path_tree
+#print axioms P268.path_tree
+#check @P268.high_neighbors
+#print axioms P268.high_neighbors
+#check @P268.high_cover
+#print axioms P268.high_cover
+#check @P268.high_count
+#print axioms P268.high_count
+#check @P268.example_degree
+#print axioms P268.example_degree
+#check @P268.high_cycle
+#print axioms P268.high_cycle
+#check @P268.high_tree
+#print axioms P268.high_tree
+#check @P268.connected_needs_seed
+#print axioms P268.connected_needs_seed
+#check @P268.one_cycle
+#print axioms P268.one_cycle
+#check @P268.one_tree
+#print axioms P268.one_tree
+#check @P268.Stars.connected
+#print axioms P268.Stars.connected
+#check @P268.Stars.edges_false
+#print axioms P268.Stars.edges_false
+#check @P268.Stars.edges_true
+#print axioms P268.Stars.edges_true
+#check @P268.Stars.count_false
+#print axioms P268.Stars.count_false
+#check @P268.Stars.count_true
+#print axioms P268.Stars.count_true
+#check @P268.Stars.protected_branch
+#print axioms P268.Stars.protected_branch
+#check @P268.Stars.lower
+#print axioms P268.Stars.lower
+#check @P268.stars_lower
+#print axioms P268.stars_lower
+#check @P268.double_lower
+#print axioms P268.double_lower
+#check @P268.Special.check12
+#print axioms P268.Special.check12
+#check @P268.Special.check9
+#print axioms P268.Special.check9
+#check @P268.Special.connected
+#print axioms P268.Special.connected
+#check @P268.Special.degree_nb
+#print axioms P268.Special.degree_nb
+#check @P268.Special.edges
+#print axioms P268.Special.edges
+#check @P268.Special.valid
+#print axioms P268.Special.valid
+#check @P268.Special.lower
+#print axioms P268.Special.lower
+#check @P268.extra_nine
+#print axioms P268.extra_nine
+#check @P268.extra_twelve
+#print axioms P268.extra_twelve
+#check @P268.upper
+#print axioms P268.upper
+#check @P268.upperTree
+#print axioms P268.upperTree
+#check @P268.ordinary
+#print axioms P268.ordinary
+#check @P268.extremal
+#print axioms P268.extremal

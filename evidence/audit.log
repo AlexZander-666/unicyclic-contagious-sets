@@ -1,0 +1,559 @@
+def P268.Claim : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (ρ : ℝ),
+      0 < ρ →
+        ρ ≤ 1 →
+          have x := ⌊1 / ρ⌋₊ - 1;
+          P268.Sharp P268.SingleCycle ρ (P268.target x n) ∧ P268.Sharp (fun G => G.IsTree) ρ (P268.treeTarget x n)
+def P268.Sharp : {n : ℕ} → (SimpleGraph (Fin n) → Prop) → ℝ → ℕ → Prop :=
+fun {n} P ρ k =>
+  (∀ (G : SimpleGraph (Fin n)), P G → P268.Can ρ G k) ∧ ∃ G, P G ∧ P268.Can ρ G k ∧ ∀ (j : ℕ), P268.Can ρ G j → k ≤ j
+def P268.SingleCycle : {n : ℕ} → SimpleGraph (Fin n) → Prop :=
+fun {n} G =>
+  G.Connected ∧
+    ∃ v c, c.IsCycle ∧ ∀ (u : Fin n) (d : G.Walk u u), d.IsCycle → ∀ (e : Sym2 (Fin n)), e ∈ d.edges ↔ e ∈ c.edges
+def P268.Can : {n : ℕ} → ℝ → SimpleGraph (Fin n) → ℕ → Prop :=
+fun {n} ρ G k => ∃ seeds, seeds.Nodup ∧ seeds.length ≤ k ∧ P268.Wins G.Adj (P268.demand ρ G) seeds
+def P268.demand : {n : ℕ} → ℝ → SimpleGraph (Fin n) → Fin n → ℕ :=
+fun {n} ρ G v => ⌈ρ * ↑(Nat.card ↑(G.neighborSet v))⌉₊
+def P268.Active : {V : Type} → (V → V → Prop) → (V → ℕ) → List V → ℕ → V → Prop :=
+fun {V} adj t seeds x x_1 => Nat.brecOn (motive := fun x => V → Prop) x (P268.Active._f adj t seeds) x_1
+def P268.Enough : {V : Type} → (V → V → Prop) → (V → ℕ) → V → (V → Prop) → Prop :=
+fun {V} adj t v A => ∃ L, L.Nodup ∧ L.length = t v ∧ ∀ u ∈ L, adj v u ∧ A u
+def P268.Wins : {V : Type} → (V → V → Prop) → (V → ℕ) → List V → Prop :=
+fun {V} adj t seeds => ∃ T, ∀ (v : V), P268.Active adj t seeds T v
+def P268.target : ℕ → ℕ → ℕ :=
+fun x n =>
+  if x = 0 then (n + 1) / 2
+  else
+    if x = 1 ∧ (n = 9 ∨ n = 12) then n / 3
+    else if n < 2 * (x + 2) then 1 else if n ≤ 3 * (x + 2) then 2 else (n - 1) / (x + 2)
+def P268.treeTarget : ℕ → ℕ → ℕ :=
+fun x n => if x = 0 then n / 2 else if n < 2 * (x + 2) then 1 else if n ≤ 3 * (x + 2) then 2 else (n - 1) / (x + 2)
+@P268.enoughMono : ∀ {V : Type} {adj : V → V → Prop} {t : V → ℕ} {A B : V → Prop} {v : V},
+  P268.Enough adj t v A → (∀ (u : V), A u → B u) → P268.Enough adj t v B
+'P268.enoughMono' does not depend on any axioms
+@P268.later : ∀ {V : Type} {adj : V → V → Prop} {t : V → ℕ} {seeds : List V} {i j : ℕ} {v : V},
+  P268.Active adj t seeds i v → i ≤ j → P268.Active adj t seeds j v
+'P268.later' does not depend on any axioms
+@P268.firstTime : ∀ {V : Type} {adj : V → V → Prop} {t : V → ℕ} {seeds : List V} {v : V} {T : ℕ},
+  P268.Active adj t seeds T v → ∃ r ≤ T, P268.Active adj t seeds r v ∧ ∀ (j : ℕ), P268.Active adj t seeds j v → r ≤ j
+'P268.firstTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.winsIffCertificate : ∀ {V : Type} {adj : V → V → Prop} {t : V → ℕ} {seeds : List V},
+  P268.Wins adj t seeds ↔ P268.Certificate adj t seeds
+'P268.winsIffCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.mustHit : ∀ {V : Type} {adj : V → V → Prop} {t : V → ℕ} {seeds : List V} {A : V → Prop},
+  P268.Barrier adj t A → P268.Wins adj t seeds → ∃ v ∈ seeds, A v
+'P268.mustHit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.hitCount : ∀ {V : Type} {seeds : List V} {families : List (V → Prop)},
+  List.Pairwise (fun A B => ∀ (v : V), A v → ¬B v) families →
+    (∀ A ∈ families, ∃ v ∈ seeds, A v) → families.length ≤ seeds.length
+'P268.hitCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.disjointLower : ∀ {V : Type} {adj : V → V → Prop} {t : V → ℕ} {seeds : List V} {families : List (V → Prop)},
+  List.Pairwise (fun A B => ∀ (v : V), A v → ¬B v) families →
+    (∀ A ∈ families, P268.Barrier adj t A) → P268.Wins adj t seeds → families.length ≤ seeds.length
+'P268.disjointLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Forest.basic : ∀ {x f u b s : ℕ}, P268.Forest x f u b s → (x + 2) * b + u ≤ s
+'P268.Forest.basic' depends on axioms: [propext, Quot.sound]
+@P268.Forest.tight : ∀ {x f u b s : ℕ},
+  P268.Forest x f u b s →
+    0 < x → (x + 2) * b + u ≤ s ∧ (f = 0 → 0 < b → (x + 2) * b + u + x ≤ s) ∧ (s = (x + 2) * b + u → b = f)
+'P268.Forest.tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.childDegree : ∀ (x f u a : ℕ), (x + 1) * (f + a) < f + u + 1 → x * f + (x + 1) * a ≤ u
+'P268.childDegree' depends on axioms: [propext, Quot.sound]
+P268.cycleDegree : ∀ (x f u a : ℕ), (x + 1) * (f + a) < f + u + 2 → x * f + (x + 1) * a ≤ u + 1
+'P268.cycleDegree' depends on axioms: [propext, Quot.sound]
+@P268.oneSlack : ∀ {x f u b s : ℕ},
+  P268.Forest x f u b s →
+    0 < x →
+      x * f ≤ u + 1 →
+        (x + 2) * b + 1 ≤ s + 1 ∧
+          (0 < b → (x + 2) * b + x ≤ s + 1) ∧ (s + 1 = (x + 2) * b + x → b ≤ 1) ∧ (s = (x + 2) * b → b ≤ 1)
+'P268.oneSlack' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.twoSlack : ∀ {x f u b s : ℕ},
+  P268.Forest x f u b s →
+    0 < x → x * f + x ≤ u → (x + 2) * b + (x + 1) ≤ s + 1 ∧ (s + 1 = (x + 2) * b + (x + 1) → b = 0)
+'P268.twoSlack' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Blocks.high : ∀ {b m k l n : ℕ}, P268.Blocks 0 m k l b n → 2 * b + k + l ≤ n
+'P268.Blocks.high' depends on axioms: [propext, Quot.sound]
+@P268.Blocks.low : ∀ {x b m k l n : ℕ}, P268.Blocks x m k l b n → 0 < x → P268.Estimates x m k l b n
+'P268.Blocks.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.allOne : ∀ {x b l n : ℕ}, 0 < x → 3 ≤ l → P268.Estimates x 0 0 l b n → P268.Cases x n (b + 1)
+'P268.allOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.anchored : ∀ {x b m k l n : ℕ}, 0 < x → 0 < m → P268.Estimates x m k l b n → (x + 2) * (b + k / 2) < n
+'P268.anchored' depends on axioms: [propext, Quot.sound]
+@P268.freeCycle : ∀ {x b k l n : ℕ},
+  0 < x → 0 < k → 3 ≤ k + l → P268.Estimates x 0 k l b n → P268.Cases x n (b + (k + 1) / 2)
+'P268.freeCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.casesToUpper : ∀ {x n h : ℕ}, 0 < x → P268.Cases x n h → h ≤ P268.target x n
+'P268.casesToUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.scheduleBound : ∀ {x b m k l n : ℕ},
+  P268.Blocks x m k l b n → 3 ≤ m + k + l → P268.cost x m k l b ≤ P268.target x n
+'P268.scheduleBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.basePlan : ∀ (xs : List P268.Charge), P268.Plan xs (P268.free xs) (P268.total xs)
+'P268.basePlan' depends on axioms: [propext]
+@P268.Plan.lower : ∀ {xs : List P268.Charge} {j p : ℕ},
+  P268.Plan xs j p → P268.total xs ≤ p ∧ (p = P268.total xs → j ≤ P268.free xs)
+'P268.Plan.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.optimalEntry : ∀ (xs : List P268.Charge) (t i : ℕ),
+  P268.Feasible xs t i (P268.entry xs t i) ∧ ∀ (c : ℕ), P268.Feasible xs t i c → P268.entry xs t i ≤ c
+'P268.optimalEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.entryDiff : ∀ (xs : List P268.Charge) (t : ℕ),
+  P268.entry xs t 0 = P268.entry xs t 1 + if t = P268.free xs + 1 then 1 else 0
+'P268.entryDiff' depends on axioms: [propext, Quot.sound]
+@P268.floor_param : ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 → ⌊1 / ρ⌋₊ = P268.param ρ + 1
+'P268.floor_param' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.q_eq : ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 → ⌊1 / ρ⌋₊ + 1 = P268.param ρ + 2
+'P268.q_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.param_interval : ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 → 1 / ↑(P268.param ρ + 2) < ρ ∧ ρ ≤ 1 / ↑(P268.param ρ + 1)
+'P268.param_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.q_interval : ∀ {ρ : ℝ},
+  0 < ρ → ρ ≤ 1 → ∀ {q : ℕ}, q = ⌊1 / ρ⌋₊ + 1 → q = P268.param ρ + 2 ∧ 1 / ↑q < ρ ∧ ρ ≤ 1 / ↑(q - 1)
+'P268.q_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.thresh_degree : ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 → ∀ (d a : ℕ), a < P268.thresh ρ d → (P268.param ρ + 1) * a < d
+'P268.thresh_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.thresh_pos : ∀ {ρ : ℝ}, 0 < ρ → ∀ {d : ℕ}, 0 < d → 0 < P268.thresh ρ d
+'P268.thresh_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.thresh_le : ∀ {ρ : ℝ}, ρ ≤ 1 → ∀ (d : ℕ), P268.thresh ρ d ≤ d
+'P268.thresh_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.thresh_one : ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 → P268.thresh ρ 1 = 1
+'P268.thresh_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.thresh_q : ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 → P268.thresh ρ (P268.param ρ + 2) = 2
+'P268.thresh_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.thresh_two_high : ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 → P268.param ρ = 0 → P268.thresh ρ 2 = 2
+'P268.thresh_two_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.thresh_two_low : ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 → 0 < P268.param ρ → P268.thresh ρ 2 = 1
+'P268.thresh_two_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.param_reciprocal : ∀ (k : ℕ), P268.param (1 / ↑k) = k - 1
+'P268.param_reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.param_one : P268.param 1 = 0
+'P268.param_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.param_half : P268.param (1 / 2) = 1
+'P268.param_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.param_third : P268.param (1 / 3) = 2
+'P268.param_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.target_delta : ∀ (x n : ℕ),
+  P268.target x n = P268.treeTarget x n + if x = 0 ∧ n % 2 = 1 ∨ x = 1 ∧ (n = 9 ∨ n = 12) then 1 else 0
+'P268.target_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.supportRound : ∀ {V : Type} {adj : V → V → Prop} {t : V → ℕ} {S L : List V},
+  (∀ v ∈ L, ∃ i, P268.Active adj t S i v) → ∃ i, ∀ v ∈ L, P268.Active adj t S i v
+'P268.supportRound' depends on axioms: [propext, Quot.sound]
+@P268.wins_closed : ∀ {V : Type} {adj : V → V → Prop} {t : V → ℕ} {S : List V} [Fintype V],
+  P268.Wins adj t S ↔ ∀ (A : V → Prop), (∀ v ∈ S, A v) → P268.Closed adj t A → ∀ (v : V), A v
+'P268.wins_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.can_closed : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {ρ : ℝ} {k : ℕ},
+  P268.Can ρ G k ↔
+    ∃ S,
+      S.length ≤ k ∧ ∀ (A : Fin n → Prop), (∀ v ∈ S, A v) → P268.Closed G.Adj (P268.demand ρ G) A → ∀ (v : Fin n), A v
+'P268.can_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.enough_card : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} (t : Fin n → ℕ) (v : Fin n) (A : Fin n → Prop)
+  [inst : DecidablePred A] [inst_1 : Fintype ↑(G.neighborSet v)],
+  P268.Enough G.Adj t v A ↔ t v ≤ (Finset.filter A (G.neighborFinset v)).card
+'P268.enough_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.demand_eq : ∀ {n : ℕ} (ρ : ℝ) (G : SimpleGraph (Fin n)) (v : Fin n) [inst : Fintype ↑(G.neighborSet v)],
+  P268.demand ρ G v = P268.thresh ρ (G.degree v)
+'P268.demand_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.demand_bound : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {ρ : ℝ},
+  0 < ρ → ρ ≤ 1 → ∀ (v : Fin n), ∀ a < P268.demand ρ G v, (P268.param ρ + 1) * a < Nat.card ↑(G.neighborSet v)
+'P268.demand_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Cycle.walkSplit : ∀ {V : Type} (E : V → V → Prop) (a : V) (l : List V) (u : V) (r : List V) (b : V),
+  P268.Cycle.Walk E a (l ++ u :: r) b ↔ P268.Cycle.Walk E a l u ∧ P268.Cycle.Walk E u r b
+'P268.Cycle.walkSplit' depends on axioms: [propext]
+@P268.Cycle.walkBase : ∀ {V : Type} (a : V) (xs : List V),
+  3 ≤ (a :: xs).length → P268.Cycle.Walk (P268.Cycle.Edge (a :: xs)) a xs a
+'P268.Cycle.walkBase' depends on axioms: [propext]
+@P268.Cycle.walkCut : ∀ {V : Type} (a : V) (l r : List V),
+  3 ≤ (l ++ a :: r).length → P268.Cycle.Walk (P268.Cycle.Edge (l ++ a :: r)) a (r ++ l) a
+'P268.Cycle.walkCut' depends on axioms: [propext]
+@P268.Cycle.goodOfWalk : ∀ {V : Type} {E : V → V → Prop} {a b : V} {ys : List V},
+  P268.Cycle.Walk E a ys b → (a :: ys).Nodup → b ∉ ys → (a = b → 2 ≤ ys.length) → P268.Cycle.Good E a ys b
+'P268.Cycle.goodOfWalk' depends on axioms: [propext]
+@P268.Cycle.tailHead : ∀ {V : Type} {xs : List (V × ℕ)} {b : V} {A : V → Prop},
+  (∀ a ∈ xs, A a.1) → A b → A ((List.map Prod.fst xs).headD b)
+'P268.Cycle.tailHead' depends on axioms: [propext]
+@P268.Cycle.path : ∀ {V : Type} (xs : List (V × ℕ)) (pending : Bool),
+  (∀ a ∈ xs, a.2 ≤ 2) →
+    ∃ S,
+      S.Sublist (List.map Prod.fst xs) ∧
+        (2 * S.length ≤ P268.Cycle.count xs 2 + if pending = true then 1 else 0) ∧
+          ∀ (A : V → Prop) (E : V → V → Prop) (u b : V),
+            P268.Cycle.Good E u (List.map Prod.fst xs) b →
+              (pending = false → A u) → A b → (∀ v ∈ S, A v) → P268.Cycle.Closed E xs A → ∀ a ∈ xs, A a.1
+'P268.Cycle.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Cycle.pivot : ∀ {V : Type} (xs : List (V × ℕ)),
+  3 ≤ xs.length → ∃ a ∈ xs, a.2 = 0 ∨ P268.Cycle.count xs 0 = 0 ∧ (a.2 = 2 ∨ P268.Cycle.count xs 2 = 0)
+'P268.Cycle.pivot' depends on axioms: [propext, Quot.sound]
+@P268.Cycle.partition : ∀ {V : Type} (xs : List (V × ℕ)),
+  (∀ a ∈ xs, a.2 ≤ 2) → P268.Cycle.count xs 0 + P268.Cycle.count xs 2 + P268.Cycle.count xs 1 = xs.length
+'P268.Cycle.partition' depends on axioms: [propext, Quot.sound]
+P268.Cycle.charge : ∀ (x m k l d j : ℕ),
+  3 ≤ m + k + l →
+    d = 0 ∧ 0 < m ∨ m = 0 ∧ (d = 2 ∨ k = 0) →
+      (2 * j + if d = 2 then 1 else 0) ≤ k → (j + if d = 0 then 0 else 1) ≤ P268.cost x m k l 0
+'P268.Cycle.charge' depends on axioms: [propext, Quot.sound]
+@P268.Cycle.schedule : ∀ {V : Type} (x : ℕ) (xs : List (V × ℕ)),
+  3 ≤ xs.length →
+    (∀ a ∈ xs, a.2 ≤ 2) →
+      (List.map Prod.fst xs).Nodup →
+        ∃ S ⊆ List.map Prod.fst xs,
+          S.Nodup ∧
+            S.length ≤ P268.cost x (P268.Cycle.count xs 0) (P268.Cycle.count xs 2) (P268.Cycle.count xs 1) 0 ∧
+              ∀ (A : V → Prop),
+                (∀ v ∈ S, A v) →
+                  (∀ a ∈ xs, a.2 = 0 → A a.1) →
+                    P268.Cycle.Closed (P268.Cycle.Edge (List.map Prod.fst xs)) xs A → ∀ a ∈ xs, A a.1
+'P268.Cycle.schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Branch.holds_nil : ∀ {V : Type} {A : V → Prop}, P268.Branch.Holds A []
+'P268.Branch.holds_nil' depends on axioms: [propext, Quot.sound]
+@P268.Branch.holds_cons : ∀ {V : Type} {A : V → Prop} {v : V} {L : List V},
+  P268.Branch.Holds A (v :: L) ↔ A v ∧ P268.Branch.Holds A L
+'P268.Branch.holds_cons' depends on axioms: [propext, Quot.sound]
+@P268.Branch.holds_append : ∀ {V : Type} {A : V → Prop} {L K : List V},
+  P268.Branch.Holds A (L ++ K) ↔ P268.Branch.Holds A L ∧ P268.Branch.Holds A K
+'P268.Branch.holds_append' depends on axioms: [propext, Quot.sound]
+@P268.Branch.Frame.fire : ∀ {V : Type} {adj : V → V → Prop} {d : V → ℕ} {t : ℕ → ℕ} {e : ℕ} {v : V} {L O E P : List V}
+  {A : V → Prop},
+  P268.Branch.Frame adj d e v L O →
+    P268.Branch.Closed adj (t ∘ d) A →
+      E.Sublist L → P.Sublist O → P268.Branch.Holds A E → P268.Branch.Holds A P → t (d v) ≤ E.length + P.length → A v
+'P268.Branch.Frame.fire' depends on axioms: [propext, Quot.sound]
+@P268.Branch.childPlan : ∀ {V : Type} {adj : V → V → Prop} {d : V → ℕ} {t : ℕ → ℕ} {x : ℕ},
+  (∀ (d a : ℕ), a < t d → (x + 1) * a < d) →
+    ∀ {g : P268.Branch.Grove V} {p : V},
+      P268.Branch.Valid adj d 1 (fun x => [p]) g → P268.Branch.ChildPlan adj (t ∘ d) x p g
+'P268.Branch.childPlan' depends on axioms: [propext, Quot.sound]
+@P268.Branch.Tag.small : ∀ {x i j a r c : ℕ}, P268.Branch.Tag x i j a r c → r ≤ 2
+'P268.Branch.Tag.small' does not depend on any axioms
+@P268.Branch.Tag.prepend : ∀ {V : Type} {x i j a z n r b c : ℕ} {xs : List (V × ℕ)},
+  P268.Branch.Tag x i j a r c →
+    P268.Forest x i j a z →
+      P268.Blocks x (P268.Cycle.count xs 0) (P268.Cycle.count xs 2) (P268.Cycle.count xs 1) b n →
+        ∀ (v : V),
+          P268.Blocks x (P268.Cycle.count ((v, r) :: xs) 0) (P268.Cycle.count ((v, r) :: xs) 2)
+            (P268.Cycle.count ((v, r) :: xs) 1) (c + b) (z + 1 + n)
+'P268.Branch.Tag.prepend' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Branch.rootPlan : ∀ {V : Type} {adj : V → V → Prop} {d : V → ℕ} {t : ℕ → ℕ} {x : ℕ} {v : V} {out : V → List V},
+  (∀ (d a : ℕ), a < t d → (x + 1) * a < d) →
+    ∀ {ks : P268.Branch.Grove V},
+      P268.Branch.Frame adj d 2 v ks.roots (out v) →
+        P268.Branch.Valid adj d 1 (fun x => [v]) ks →
+          ∃ S r i j a,
+            P268.Forest x i j a ks.nodes.length ∧
+              P268.Branch.Tag x i j a r S.length ∧
+                ∀ (A : V → Prop),
+                  P268.Branch.Closed adj (t ∘ d) A →
+                    P268.Branch.Holds A S → P268.Branch.Ready out A (v, r) ∧ (A v → P268.Branch.Holds A ks.nodes)
+'P268.Branch.rootPlan' depends on axioms: [propext, Quot.sound]
+@P268.Branch.blockPlan : ∀ {V : Type} {adj : V → V → Prop} {d : V → ℕ} {t : ℕ → ℕ} {x : ℕ} {out : V → List V},
+  (∀ (d a : ℕ), a < t d → (x + 1) * a < d) →
+    ∀ {g : P268.Branch.Grove V}, P268.Branch.Valid adj d 2 out g → P268.Branch.BlockPlan adj (t ∘ d) x out g
+'P268.Branch.blockPlan' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Branch.readyZero : ∀ {V : Type} {A : V → Prop} {out : V → List V} {a : V × ℕ},
+  P268.Branch.Ready out A a → a.2 = 0 → A a.1
+'P268.Branch.readyZero' depends on axioms: [propext, Quot.sound]
+@P268.Branch.readyPair : ∀ {V : Type} {A : V → Prop} {out : V → List V} {a : V × ℕ} {u w : V},
+  P268.Branch.Ready out A a →
+    u ∈ out a.1 → w ∈ out a.1 → u ≠ w → (a.2 ≤ (if A u then 1 else 0) + if A w then 1 else 0) → A a.1
+'P268.Branch.readyPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Branch.counts : ∀ {V : Type} {xs : List (V × ℕ)},
+  (∀ a ∈ xs, a.2 ≤ 2) → P268.Cycle.count xs 0 + P268.Cycle.count xs 2 + P268.Cycle.count xs 1 = xs.length
+'P268.Branch.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.Branch.costBase : ∀ (x m k l b : ℕ), b + P268.cost x m k l 0 = P268.cost x m k l b
+'P268.Branch.costBase' depends on axioms: [propext]
+@P268.Branch.upper : ∀ {V : Type} {adj : V → V → Prop} {d : V → ℕ} {t : ℕ → ℕ} {x : ℕ} {out : V → List V},
+  (∀ (d a : ℕ), a < t d → (x + 1) * a < d) →
+    ∀ {g : P268.Branch.Grove V},
+      P268.Branch.Valid adj d 2 out g →
+        3 ≤ g.roots.length →
+          g.roots.Nodup →
+            (∀ (u v : V), P268.Cycle.Edge g.roots u v → u ∈ out v ∧ v ∈ out u) →
+              (∀ (v : V), v ∈ g.nodes) →
+                ∃ T,
+                  T.length ≤ P268.target x g.nodes.length ∧
+                    ∀ (A : V → Prop), P268.Branch.Closed adj (t ∘ d) A → P268.Branch.Holds A T → ∀ (v : V), A v
+'P268.Branch.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Branch.responsiveTight : ∀ {x b s : ℕ},
+  P268.Forest x 0 1 b s → 0 < x → 0 < b → (x + 2) * (b + 1) ≤ s + 1 ∧ (s + 1 = (x + 2) * (b + 1) → b = 1)
+'P268.Branch.responsiveTight' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Branch.treeCases : ∀ {x n k : ℕ},
+  0 < x → k ≤ 1 ∨ (x + 2) * k < n ∨ k = 2 ∧ n = 2 * (x + 2) → k ≤ P268.treeTarget x n
+'P268.Branch.treeCases' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Branch.treeBudget : ∀ {x f u b s : ℕ}, P268.Forest x f u b s → f + u = 1 → b + u ≤ P268.treeTarget x (s + 1)
+'P268.Branch.treeBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Branch.treeUpper : ∀ {x : ℕ} {V : Type} {adj : V → V → Prop} {d : V → ℕ} {t : ℕ → ℕ},
+  (∀ (d a : ℕ), a < t d → (x + 1) * a < d) →
+    ∀ {g : P268.Branch.Grove V} {v w : V},
+      P268.Branch.Valid adj d 1 (fun x => [v]) g →
+        g.roots = [w] →
+          adj v w →
+            d v = 1 →
+              (∀ (z : V), z ∈ v :: g.nodes) →
+                ∃ T,
+                  T.length ≤ P268.treeTarget x (g.nodes.length + 1) ∧
+                    ∀ (A : V → Prop), P268.Branch.Closed adj (t ∘ d) A → P268.Branch.Holds A T → ∀ (z : V), A z
+'P268.Branch.treeUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.single_edges : ∀ {n : ℕ} {G : SimpleGraph (Fin n)}, P268.SingleCycle G → Nat.card ↑G.edgeSet = n
+'P268.single_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.degree_total : ∀ {n : ℕ} {G : SimpleGraph (Fin n)}, P268.SingleCycle G → ∑ v, Nat.card ↑(G.neighborSet v) = 2 * n
+'P268.degree_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.grow_step : ∀ {n : ℕ} {G : SimpleGraph (Fin n)},
+  G.Connected → ∀ (L : List (Fin n)), L ≠ [] → (¬∀ (v : Fin n), v ∈ L) → ∃ a ∈ L, ∃ b ∉ L, G.Adj a b
+'P268.grow_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.roots_sub : ∀ {V : Type} (g : P268.Branch.Grove V), g.roots ⊆ g.nodes
+'P268.roots_sub' depends on axioms: [propext]
+@P268.extend : ∀ {V : Type} {adj : V → V → Prop} {e : ℕ} {out : V → List V} {g : P268.Branch.Grove V} {a b : V},
+  P268.PartialGrove adj e out g →
+    a ∈ g.nodes →
+      b ∉ g.nodes →
+        adj a b →
+          adj b a →
+            (∀ v ∈ g.roots, b ∉ out v) →
+              ∃ g', P268.PartialGrove adj e out g' ∧ g'.roots = g.roots ∧ g'.nodes.Perm (b :: g.nodes)
+'P268.extend' depends on axioms: [propext, Quot.sound]
+@P268.distinct_bound : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {v : Fin n} {L : List (Fin n)},
+  L.Nodup → P268.Branch.Holds (G.Adj v) L → L.length ≤ P268.deg G v
+'P268.distinct_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.incidence : ∀ {n e : ℕ} {G : SimpleGraph (Fin n)} {out : Fin n → List (Fin n)} {g : P268.Branch.Grove (Fin n)},
+  P268.PartialGrove G.Adj e out g →
+    2 * g.nodes.length + e * g.roots.length ≤ (List.map (P268.deg G) g.nodes).sum + 2 * g.roots.length ∧
+      (2 * g.nodes.length + e * g.roots.length = (List.map (P268.deg G) g.nodes).sum + 2 * g.roots.length →
+        P268.Branch.Valid G.Adj (P268.deg G) e out g)
+'P268.incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.full : ∀ {n e : ℕ} {G : SimpleGraph (Fin n)} {out : Fin n → List (Fin n)} {g : P268.Branch.Grove (Fin n)},
+  G.Connected →
+    P268.PartialGrove G.Adj e out g →
+      g.nodes.Nodup →
+        g.nodes ≠ [] →
+          (∀ v ∈ g.roots, out v ⊆ g.roots) →
+            ∃ f, f.roots = g.roots ∧ P268.PartialGrove G.Adj e out f ∧ f.nodes.Nodup ∧ ∀ (v : Fin n), v ∈ f.nodes
+'P268.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.bare_ok : ∀ {n e : ℕ} {G : SimpleGraph (Fin n)} {out : Fin n → List (Fin n)} {L : List (Fin n)},
+  (∀ v ∈ L, (out v).length = e ∧ (out v).Nodup ∧ ∀ u ∈ out v, G.Adj v u ∧ u ∈ L) →
+    (P268.bare L).roots = L ∧ (P268.bare L).nodes = L ∧ P268.PartialGrove G.Adj e out (P268.bare L)
+'P268.bare_ok' depends on axioms: [propext]
+@P268.decompose : ∀ {n e : ℕ} {G : SimpleGraph (Fin n)} {out : Fin n → List (Fin n)} {L : List (Fin n)},
+  G.Connected →
+    L.Nodup →
+      L ≠ [] →
+        (∀ v ∈ L, (out v).length = e ∧ (out v).Nodup ∧ ∀ u ∈ out v, G.Adj v u ∧ u ∈ L) →
+          2 * n + e * L.length = ∑ v, P268.deg G v + 2 * L.length →
+            ∃ g,
+              g.roots = L ∧
+                P268.Branch.Valid G.Adj (P268.deg G) e out g ∧ g.nodes.length = n ∧ ∀ (v : Fin n), v ∈ g.nodes
+'P268.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Cycle.cutUnique : ∀ {V : Type} {L : List V} {u : V} {l r p q : List V},
+  L.Nodup → L = l ++ u :: r → L = p ++ u :: q → l = p ∧ r = q
+'P268.Cycle.cutUnique' depends on axioms: [propext]
+@P268.Cycle.edgeMem : ∀ {V : Type} {L : List V} {u v : V}, P268.Cycle.Edge L u v → u ∈ L ∧ v ∈ L
+'P268.Cycle.edgeMem' depends on axioms: [propext]
+@P268.Cycle.edgeHeads : ∀ {V : Type} {L : List V} {u v : V},
+  P268.Cycle.Edge L u v →
+    (∃ l r, L = l ++ u :: r ∧ (r ++ l).head? = some v) ∧ ∃ l r, L = l ++ v :: r ∧ (r ++ l).getLast? = some u
+'P268.Cycle.edgeHeads' depends on axioms: [propext]
+@P268.Cycle.nextUnique : ∀ {V : Type} {L : List V} {u v w : V},
+  L.Nodup → P268.Cycle.Edge L u v → P268.Cycle.Edge L u w → v = w
+'P268.Cycle.nextUnique' depends on axioms: [propext]
+@P268.Cycle.prevUnique : ∀ {V : Type} {L : List V} {u v w : V},
+  L.Nodup → P268.Cycle.Edge L v u → P268.Cycle.Edge L w u → v = w
+'P268.Cycle.prevUnique' depends on axioms: [propext]
+@P268.Cycle.pairAt : ∀ {V : Type} {L : List V} {u : V},
+  3 ≤ L.length → L.Nodup → u ∈ L → ∃ p q, P268.Cycle.Edge L p u ∧ P268.Cycle.Edge L u q ∧ p ≠ q
+'P268.Cycle.pairAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Cycle.chainAdj : ∀ {V : Type} {u v : V} {R : V → V → Prop} {l r : List V},
+  List.IsChain R (l ++ u :: v :: r) → R u v
+'P268.Cycle.chainAdj' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Cycle.adjOfEdge : ∀ {V : Type} {u v : V} {G : SimpleGraph V} {a : V} (c : G.Walk a a),
+  P268.Cycle.Edge c.support.tail u v → G.Adj u v
+'P268.Cycle.adjOfEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Cycle.outList : ∀ {V : Type} {L : List V} {G : SimpleGraph V},
+  3 ≤ L.length →
+    L.Nodup →
+      (∀ (u v : V), P268.Cycle.Edge L u v → G.Adj u v) →
+        ∃ out,
+          (∀ v ∈ L, (out v).length = 2 ∧ (out v).Nodup ∧ ∀ u ∈ out v, G.Adj v u ∧ u ∈ L) ∧
+            ∀ (u v : V), P268.Cycle.Edge L u v → u ∈ out v ∧ v ∈ out u
+'P268.Cycle.outList' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Cycle.ring : ∀ {n : ℕ} {G : SimpleGraph (Fin n)},
+  P268.SingleCycle G →
+    ∃ L out,
+      3 ≤ L.length ∧
+        L.Nodup ∧
+          (∀ v ∈ L, (out v).length = 2 ∧ (out v).Nodup ∧ ∀ u ∈ out v, G.Adj v u ∧ u ∈ L) ∧
+            ∀ (u v : Fin n), P268.Cycle.Edge L u v → u ∈ out v ∧ v ∈ out u
+'P268.Cycle.ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.common_edge : ∀ {n : ℕ} {G : SimpleGraph (Fin n)},
+  G.Connected →
+    Nat.card ↑G.edgeSet = n →
+      ∀ {v w : Fin n} {p : G.Walk v v} {q : G.Walk w w},
+        p.IsCycle → q.IsCycle → ∀ {e : Sym2 (Fin n)}, e ∈ p.edges → e ∈ q.edges
+'P268.common_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.single_of_count : ∀ {n : ℕ} {G : SimpleGraph (Fin n)}, G.Connected → Nat.card ↑G.edgeSet = n → P268.SingleCycle G
+'P268.single_of_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.iso_lower : ∀ {V : Type} {G : SimpleGraph V} {ρ : ℝ} {n d : ℕ} {H : SimpleGraph (Fin n)} (f : H ≃g G)
+  (B : Fin d → V → Prop),
+  (∀ (i k : Fin d) (v : V), B i v → B k v → i = k) →
+    (∀ (i : Fin d), P268.Barrier G.Adj (fun v => P268.thresh ρ (Nat.card ↑(G.neighborSet v))) (B i)) →
+      ∀ (j : ℕ), P268.Can ρ H j → d ≤ j
+'P268.iso_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.transfer_cycle : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {ρ : ℝ} {n d : ℕ},
+  Fintype.card V = n →
+    G.Connected →
+      Nat.card ↑G.edgeSet = n →
+        ∀ (B : Fin d → V → Prop),
+          (∀ (i k : Fin d) (v : V), B i v → B k v → i = k) →
+            (∀ (i : Fin d), P268.Barrier G.Adj (fun v => P268.thresh ρ (Nat.card ↑(G.neighborSet v))) (B i)) →
+              ∃ H, P268.SingleCycle H ∧ ∀ (j : ℕ), P268.Can ρ H j → d ≤ j
+'P268.transfer_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.transfer_tree : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {ρ : ℝ} {n d : ℕ},
+  Fintype.card V = n →
+    G.Connected →
+      Nat.card ↑G.edgeSet + 1 = n →
+        ∀ (B : Fin d → V → Prop),
+          (∀ (i k : Fin d) (v : V), B i v → B k v → i = k) →
+            (∀ (i : Fin d), P268.Barrier G.Adj (fun v => P268.thresh ρ (Nat.card ↑(G.neighborSet v))) (B i)) →
+              ∃ H, H.IsTree ∧ ∀ (j : ℕ), P268.Can ρ H j → d ≤ j
+'P268.transfer_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.cycle_count : ∀ {n : ℕ}, 3 ≤ n → Nat.card ↑(SimpleGraph.cycleGraph n).edgeSet = n
+'P268.cycle_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.cycle_single : ∀ {n : ℕ}, 3 ≤ n → P268.SingleCycle (SimpleGraph.cycleGraph n)
+'P268.cycle_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.path_tree : ∀ {n : ℕ}, 3 ≤ n → (SimpleGraph.pathGraph n).IsTree
+'P268.path_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.high_neighbors : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {ρ : ℝ} [inst : DecidableRel G.Adj],
+  0 < ρ →
+    ρ ≤ 1 →
+      P268.param ρ = 0 →
+        (∀ (v : Fin n), G.degree v ≤ 2) →
+          ∀ {v w : Fin n}, G.Adj v w → ∀ {A : Fin n → Prop}, P268.Enough G.Adj (P268.demand ρ G) v A → A w
+'P268.high_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.high_cover : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {ρ : ℝ} [inst : DecidableRel G.Adj],
+  0 < ρ →
+    ρ ≤ 1 →
+      P268.param ρ = 0 →
+        (∀ (v : Fin n), G.degree v ≤ 2) →
+          ∀ {S : List (Fin n)}, P268.Wins G.Adj (P268.demand ρ G) S → ∀ {u v : Fin n}, G.Adj u v → u ∈ S ∨ v ∈ S
+'P268.high_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.high_count : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {ρ : ℝ} {j : ℕ} [inst : DecidableRel G.Adj],
+  0 < ρ → ρ ≤ 1 → P268.param ρ = 0 → (∀ (v : Fin n), G.degree v ≤ 2) → P268.Can ρ G j → Nat.card ↑G.edgeSet ≤ j * 2
+'P268.high_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.example_degree : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [inst : DecidableRel G.Adj],
+  3 ≤ n → G ≤ SimpleGraph.cycleGraph n → ∀ (v : Fin n), G.degree v ≤ 2
+'P268.example_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.high_cycle : ∀ {n : ℕ} {ρ : ℝ},
+  3 ≤ n → 0 < ρ → ρ ≤ 1 → P268.param ρ = 0 → ∃ G, P268.SingleCycle G ∧ ∀ (j : ℕ), P268.Can ρ G j → (n + 1) / 2 ≤ j
+'P268.high_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.high_tree : ∀ {n : ℕ} {ρ : ℝ},
+  3 ≤ n → 0 < ρ → ρ ≤ 1 → P268.param ρ = 0 → ∃ G, G.IsTree ∧ ∀ (j : ℕ), P268.Can ρ G j → n / 2 ≤ j
+'P268.high_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.connected_needs_seed : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {ρ : ℝ} {j : ℕ},
+  2 ≤ n → 0 < ρ → G.Connected → P268.Can ρ G j → 1 ≤ j
+'P268.connected_needs_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.one_cycle : ∀ {n : ℕ} {ρ : ℝ}, 3 ≤ n → 0 < ρ → ∃ G, P268.SingleCycle G ∧ ∀ (j : ℕ), P268.Can ρ G j → 1 ≤ j
+'P268.one_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.one_tree : ∀ {n : ℕ} {ρ : ℝ}, 3 ≤ n → 0 < ρ → ∃ G, G.IsTree ∧ ∀ (j : ℕ), P268.Can ρ G j → 1 ≤ j
+'P268.one_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Stars.connected : ∀ {C L : Type} (r : C) (f : L → C) (u v : L) (b : Bool), (P268.Stars.graph r f u v b).Connected
+'P268.Stars.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Stars.edges_false : ∀ {C L : Type} (r : C) (f : L → C) (u v : L),
+  (P268.Stars.graph r f u v false).edgeSet = Set.range (P268.Stars.core r) ∪ Set.range (P268.Stars.twig f)
+'P268.Stars.edges_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Stars.edges_true : ∀ {C L : Type} (r : C) (f : L → C) (u v : L),
+  u ≠ v →
+    (P268.Stars.graph r f u v true).edgeSet = insert s(Sum.inr u, Sum.inr v) (P268.Stars.graph r f u v false).edgeSet
+'P268.Stars.edges_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Stars.count_false : ∀ {C L : Type} (r : C) (f : L → C) (u v : L) [inst : Fintype C] [inst_1 : Fintype L],
+  Nat.card ↑(P268.Stars.graph r f u v false).edgeSet + 1 = Fintype.card (C ⊕ L)
+'P268.Stars.count_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Stars.count_true : ∀ {C L : Type} (r : C) (f : L → C) (u v : L) [inst : Fintype C] [inst_1 : Fintype L],
+  u ≠ v → Nat.card ↑(P268.Stars.graph r f u v true).edgeSet = Fintype.card (C ⊕ L)
+'P268.Stars.count_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Stars.protected_branch : ∀ {C L : Type} (r : C) (f : L → C) (u v : L) (b : Bool) [Fintype C] [Fintype L] {ρ : ℝ},
+  0 < ρ →
+    ρ ≤ 1 →
+      f u = f v →
+        ∀ (c w : C),
+          (∀ (j : C), c ≠ j ∧ (c = r ∨ j = r) ↔ j = w) →
+            ∀ (a : Fin (P268.param ρ + 1) → L),
+              Function.Injective a →
+                (∀ (i : Fin (P268.param ρ + 1)), f (a i) = c) →
+                  P268.Barrier (P268.Stars.graph r f u v b).Adj
+                    (fun z => P268.thresh ρ (Nat.card ↑((P268.Stars.graph r f u v b).neighborSet z)))
+                    (P268.Stars.branch f c)
+'P268.Stars.protected_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Stars.lower : ∀ {C L : Type} (r : C) (f : L → C) [inst : Fintype C] [inst_1 : Fintype L] {ρ : ℝ} {n d : ℕ},
+  0 < ρ →
+    ρ ≤ 1 →
+      0 < P268.param ρ →
+        Fintype.card (C ⊕ L) = n →
+          ∀ (i₀ : Fin d) (center : Fin d → C),
+            Function.Injective center →
+              ∀ (other : Fin d → C),
+                (∀ (i : Fin d) (j : C), center i ≠ j ∧ (center i = r ∨ j = r) ↔ j = other i) →
+                  ∀ (a : Fin d → Fin (P268.param ρ + 1) → L),
+                    (∀ (i : Fin d), Function.Injective (a i)) →
+                      (∀ (i : Fin d) (j : Fin (P268.param ρ + 1)), f (a i j) = center i) →
+                        (∃ H, P268.SingleCycle H ∧ ∀ (j : ℕ), P268.Can ρ H j → d ≤ j) ∧
+                          ∃ H, H.IsTree ∧ ∀ (j : ℕ), P268.Can ρ H j → d ≤ j
+'P268.Stars.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.stars_lower : ∀ {ρ : ℝ} {n d a : ℕ},
+  0 < ρ →
+    ρ ≤ 1 →
+      0 < P268.param ρ →
+        2 ≤ d →
+          n = d * (P268.param ρ + 2) + a + 1 →
+            (∃ H, P268.SingleCycle H ∧ ∀ (j : ℕ), P268.Can ρ H j → d ≤ j) ∧
+              ∃ H, H.IsTree ∧ ∀ (j : ℕ), P268.Can ρ H j → d ≤ j
+'P268.stars_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.double_lower : ∀ {ρ : ℝ} {n : ℕ},
+  0 < ρ →
+    ρ ≤ 1 →
+      0 < P268.param ρ →
+        n = 2 * (P268.param ρ + 2) →
+          (∃ H, P268.SingleCycle H ∧ ∀ (j : ℕ), P268.Can ρ H j → 2 ≤ j) ∧
+            ∃ H, H.IsTree ∧ ∀ (j : ℕ), P268.Can ρ H j → 2 ≤ j
+'P268.double_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.Special.check12 : P268.Special.checks 12 4
+'P268.Special.check12' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.Special.check9 : P268.Special.checks 9 3
+'P268.Special.check9' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Special.connected : ∀ {n d : ℕ} [NeZero n], P268.Special.checks n d → (P268.Special.graph n).Connected
+'P268.Special.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Special.degree_nb : ∀ {n : ℕ} (v : Fin n), (P268.Special.graph n).degree v = (P268.Special.nb v).card
+'P268.Special.degree_nb' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Special.edges : ∀ {n d : ℕ}, P268.Special.checks n d → Nat.card ↑(P268.Special.graph n).edgeSet = n
+'P268.Special.edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Special.valid : ∀ {n d : ℕ} {ρ : ℝ},
+  0 < ρ →
+    ρ ≤ 1 →
+      P268.param ρ = 1 →
+        P268.Special.checks n d →
+          ∀ (i : Fin d),
+            P268.Barrier (P268.Special.graph n).Adj (P268.demand ρ (P268.Special.graph n)) (P268.Special.block i)
+'P268.Special.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.Special.lower : ∀ {n d : ℕ} {ρ : ℝ} [NeZero n],
+  0 < ρ →
+    ρ ≤ 1 → P268.param ρ = 1 → P268.Special.checks n d → ∃ G, P268.SingleCycle G ∧ ∀ (j : ℕ), P268.Can ρ G j → d ≤ j
+'P268.Special.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.extra_nine : ∀ {ρ : ℝ},
+  0 < ρ → ρ ≤ 1 → P268.param ρ = 1 → ∃ G, P268.SingleCycle G ∧ ∀ (j : ℕ), P268.Can ρ G j → 3 ≤ j
+'P268.extra_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.extra_twelve : ∀ {ρ : ℝ},
+  0 < ρ → ρ ≤ 1 → P268.param ρ = 1 → ∃ G, P268.SingleCycle G ∧ ∀ (j : ℕ), P268.Can ρ G j → 4 ≤ j
+'P268.extra_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.upper : ∀ {n : ℕ} {ρ : ℝ} {G : SimpleGraph (Fin n)},
+  0 < ρ → ρ ≤ 1 → P268.SingleCycle G → P268.Can ρ G (P268.target (P268.param ρ) n)
+'P268.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.upperTree : ∀ {n : ℕ} {ρ : ℝ} {G : SimpleGraph (Fin n)},
+  3 ≤ n → 0 < ρ → ρ ≤ 1 → G.IsTree → P268.Can ρ G (P268.treeTarget (P268.param ρ) n)
+'P268.upperTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@P268.ordinary : ∀ {n : ℕ} {ρ : ℝ},
+  3 ≤ n →
+    0 < ρ →
+      ρ ≤ 1 →
+        0 < P268.param ρ →
+          (∃ H, P268.SingleCycle H ∧ ∀ (j : ℕ), P268.Can ρ H j → P268.treeTarget (P268.param ρ) n ≤ j) ∧
+            ∃ H, H.IsTree ∧ ∀ (j : ℕ), P268.Can ρ H j → P268.treeTarget (P268.param ρ) n ≤ j
+'P268.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+P268.extremal : P268.Claim
+'P268.extremal' depends on axioms: [propext, Classical.choice, Quot.sound]
