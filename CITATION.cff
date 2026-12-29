@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the article and the version of its companion formal proof."
+title: "Extremal contagious sets in unicyclic graphs with degree-proportional thresholds"
+version: "1.0.0"
+type: software
+authors:
+  - family-names: Zuo
+    given-names: Bowen
+    email: blackwhitez246@gmail.com
+    affiliation: East China University of Science and Technology
+  - family-names: Luo
+    given-names: Xiaojuan
+    email: luoxj@ecust.edu.cn
+    affiliation: East China University of Science and Technology
+contact:
+  - family-names: Luo
+    given-names: Xiaojuan
+    email: luoxj@ecust.edu.cn
+    affiliation: East China University of Science and Technology

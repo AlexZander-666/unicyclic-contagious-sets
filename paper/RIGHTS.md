@@ -1,0 +1,1 @@
+Copyright Bowen Zuo and Xiaojuan Luo. The authors retain the rights to the manuscript and its source and authorize distribution of this version in the project repository, its publication catalogue and the corresponding archive. The code license applies separately.

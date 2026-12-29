@@ -1,0 +1,441 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,headheight=14pt,headsep=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks,pdfauthor={Bowen Zuo and Xiaojuan Luo},
+ pdftitle={Extremal contagious sets in unicyclic graphs with degree-proportional thresholds},
+ pdfsubject={Version 1.0.0}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Contagious sets in unicyclic graphs}
+\fancyhead[R]{\small\scshape Version 1.0.0}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\hh}{h_\rho(G)}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\scshape Version 1.0.0}\par\medskip
+{\LARGE\bfseries Extremal contagious sets in unicyclic graphs\\[3pt]
+with degree-proportional thresholds\par}
+\vspace{12pt}
+{\large Bowen Zuo \qquad Xiaojuan Luo$^{*}$}\\[4pt]
+East China University of Science and Technology\\
+{\small \texttt{blackwhitez246@gmail.com} \qquad \texttt{luoxj@ecust.edu.cn}}\\
+{\small $^{*}$Corresponding author}
+\end{center}
+\begin{abstract}
+We determine the largest minimum size of a contagious set among connected
+unicyclic graphs of each order $n$ for every degree proportion $0<\rho\le1$.
+The maximum exceeds the tree maximum by one precisely when $\rho>1/2$
+and $n$ is odd, or when $1/3<\rho\le1/2$ and $n$ is $9$ or $12$. Otherwise the two maxima agree.
+We compute the cost of activating each tree attached to the cycle under
+three possible orders of its root relative to its cycle neighbors.
+Equality in the resulting size bounds explains the two exceptional orders.
+\end{abstract}
+
+\section{The extremal values}
+All graphs are finite, simple and undirected. Fix a real number $0<\rho\le1$.
+As in \cite[Section~2]{CM}, put $t_v=\ceil{\rho d_G(v)}$. Starting with a set
+$S$ of seeds, define the active sets by
+\[
+ A_0=S,\qquad
+ A_{j+1}=A_j\cup\{v:|N_G(v)\cap A_j|\ge t_v\}\qquad(j\ge0).
+\]
+A set $S$ is \emph{contagious} if $A_j=V(G)$ for some $j$. Write $\hh$
+for the minimum size of such a set. Let $U_\rho(n)$ be its maximum over
+connected graphs of order $n$ with exactly one cycle, and let $M_\rho(n)$
+be its maximum over trees of order $n$. Set
+\[
+ q=\floor{1/\rho}+1,\qquad 1/q<\rho\le 1/(q-1).
+\]
+Thus $\rho=1,1/2,1/3$ give $q=2,3,4$, respectively. Choi and McDevitt
+\cite[Theorem 2]{CM} proved that for $n\ge2$,
+\begin{equation}\label{tree}
+ M_\rho(n)=\begin{cases}
+ \floor{n/2} & q=2,\\
+ 1 & q\ge3,\quad n<2q,\\
+ 2 & q\ge3,\quad 2q\le n\le3q,\\
+ \floor{(n-1)/q} & q\ge3,\quad n\ge3q+1.
+ \end{cases}
+\end{equation}
+\begin{theorem}\label{main}
+For every integer $n\ge3$ and every real $0<\rho\le1$,
+\begin{equation}\label{uni}
+ U_\rho(n)=M_\rho(n)+\begin{cases}
+ 1 & q=2\text{ and }n\text{ is odd},\\
+ 1 & q=3\text{ and }n\in\{9,12\},\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+\end{theorem}
+\noindent
+Deleting one cycle edge gives a tree, and changing one edge changes $\hh$
+by at most one \cite[Theorem 3]{CM}. Conversely, every tree of order at
+least three admits \emph{some} edge addition that does not decrease its
+minimum \cite[Theorem 4]{CM}. Hence $M_\rho(n)\le U_\rho(n)\le M_\rho(n)+1$.
+We distinguish these values by a direct proof that also recovers \eqref{tree}.
+
+\section{Activation orders and the cost of a rooted tree}
+A certificate consists of seeds and a strict total order in which every
+nonseed $v$ has at least $t_v$ earlier neighbors. Sorting a successful
+process by first activation time gives a certificate, since all the
+required neighbors come from strictly earlier rounds. Ties may be
+broken arbitrarily. Conversely, activate all seeds at time zero. By
+induction, the vertex in position $j$, starting at $1$, is active by
+round $j$. This works even when a seed occurs late in the order.
+
+Let $C$ be the unique cycle of $G$, of length $c\ge3$. Delete its
+edges to obtain a forest. Every component contains a cycle vertex by
+considering a shortest path to $C$. A path in the forest between two
+cycle vertices, with no internal vertex in $C$, would form another cycle
+with an arc of $C$. Thus each component contains just one cycle vertex,
+which we take as its root. All degrees and thresholds remain those of $G$.
+
+For a vertex $v$, let $T_v$ be its descendant subtree, including $v$.
+Only $v$ has neighbors outside $T_v$, numbering $e=1$ off $C$ and $e=2$
+on $C$. For each integer $0\le i\le e$ let $D_v(i)$ be the minimum number of seeds
+in a certificate on $T_v$ with the threshold at $v$ replaced by
+$\max(0,t_v-i)$. This represents exactly $i$ earlier outside neighbors.
+The seeds and order may depend on $i$. For $v\notin C$ put
+\[
+ a_v=D_v(1),\qquad \delta_v=D_v(0)-D_v(1).
+\]
+At any vertex let $w$ range over its children. Write $b_v=\sum_w a_w$
+and let $f$ and $u$ count children with $\delta_w=0$ and $\delta_w=1$,
+respectively. Set $r_v=t_v-f$, which may be nonpositive.
+
+\begin{lemma}\label{cost}
+For every vertex and every allowed $i$,
+\begin{equation}\label{entry}
+ D_v(i)=b_v+\ind{r_v>i}.
+\end{equation}
+In particular, $\delta_v=\ind{r_v=1}$ off the cycle.
+\end{lemma}
+\begin{proof}
+Work upwards from the leaves. Assume each child has difference zero
+or one. Restrict an order to $T_w$. If $w$ precedes $v$, the subtree costs
+at least $a_w+\delta_w$, and otherwise it costs at least $a_w$. To attain
+$b_v$, the root must be a nonseed and only children with difference
+zero can precede it. Thus $t_v\le i+f$ is necessary. If it holds, place
+those $f$ subtrees first, each using $D_w(0)$, then $v$, then the remaining
+subtrees using $D_w(1)$. If it fails, seed $v$ and place it first, using
+$D_w(1)$ in every subtree. These costs are $b_v$ and $b_v+1$, respectively.
+The argument includes the empty child list. Subtracting the two entries
+off the cycle completes the induction.
+\end{proof}
+
+For an order $\pi$ of $C$, let $i_v(\pi)$ count the cycle neighbors
+preceding $v$. Then
+\begin{equation}\label{order}
+ \hh=\min_\pi\sum_{v\in C} D_v(i_v(\pi)).
+\end{equation}
+Indeed, restriction of a global certificate gives the lower bound.
+Conversely, concatenate optimal certificates for the trees $T_v$ in
+order $\pi$. The only edges between trees join their roots, so each
+earlier neighbor used in a local certificate is present. Equivalently,
+one may orient cycle edges from earlier to later, excluding both
+directed cycles. Every remaining orientation has a topological order.
+
+We can also generate all attainable cost vectors by tree size. A single
+vertex with an outside parent gives $(a,\delta)=(0,1)$. For size $s$,
+take child trees of total size $s-1$ and apply \eqref{entry} with degree
+equal to the child count plus one. For a cycle root add two instead and
+keep all three entries together. Removing a root proves completeness,
+and joining disjoint child trees to a new root realizes each choice.
+Joining $c\ge3$ such roots cyclically realizes the corresponding graph.
+
+\section{How many vertices does a seed require?}
+Write $s_v=|T_v|$. If $r_v\ge j+1$ for an integer $j\ge0$, then
+$\ceil{\rho d_G(v)}>f+j$, so $\rho d_G(v)>f+j$. Since $1/\rho\ge q-1$,
+the integer degree $f+u+e$ is at least $(q-1)(f+j)+1$. Hence
+\begin{equation}\label{degree}
+ u\ge(q-2)f+(q-1)j+1-e.
+\end{equation}
+
+\begin{lemma}\label{size}
+For $v\notin C$, put $z_v=s_v-qa_v$. Then $z_v\ge\delta_v$.
+When $q\ge3$ we also have
+\begin{align}
+ z_v=0&\implies a_v=1,\label{zero}\\
+ \delta_v=1,\quad a_v>0&\implies
+ z_v\ge q-1,\quad\text{with equality only if }a_v=1.\label{positive}
+\end{align}
+\end{lemma}
+\begin{proof}
+A leaf has $(a_v,\delta_v,z_v)=(0,1,1)$. Induct simultaneously on
+the three assertions. By \eqref{entry},
+\[
+ z_v=1+\sum_w z_w-q\ind{r_v\ge2},\qquad \sum_w z_w\ge u.
+\]
+If $r_v\le0$, then $z_v\ge1$ and $\delta_v=0$.
+
+If $r_v=1$, then $z_v\ge1=\delta_v$. Suppose $q\ge3$ and $a_v=b_v>0$.
+When $f=0$, some child has positive cost and difference one, so
+\eqref{positive} for this child gives $z_v\ge q$. When $f>0$,
+\eqref{degree} with $e=1,j=0$ yields $u\ge(q-2)f$, giving $z_v\ge q-1$.
+Equality requires $f=1$, $u=q-2$ and $z_w=\delta_w$ for every child.
+The unique child with difference zero costs one by \eqref{zero}.
+All others cost zero by \eqref{positive}, since $1<q-1$. Thus $a_v=1$.
+
+If $r_v\ge2$, then $\delta_v=0$. By \eqref{degree} with $e=1,j=1$,
+we have $u\ge q-1+(q-2)f$, giving $z_v\ge(q-2)f\ge0$. For $q\ge3$,
+equality $z_v=0$ requires $f=0$, $u=q-1$ and $z_w=1$ for each child.
+They all cost zero by \eqref{positive}, so $a_v=b_v+1=1$.
+\end{proof}
+
+For $v\in C$ define the minimum cost even with both neighbors earlier,
+and the number of vertices left after accounting for it, by
+\[
+ B_v=D_v(2)=b_v+\ind{r_v\ge3},\qquad
+ Z_v=s_v-qB_v=1+\sum_w z_w-q\ind{r_v\ge3}.
+\]
+Writing $B=\sum_{v\in C}B_v$, we have $n=qB+\sum_{v\in C} Z_v$.
+Table~\ref{tab} records what is needed to attain $B_v$. If a requirement
+fails, one additional seed suffices by \eqref{entry}. The last two bounds
+use \eqref{degree} with $e=2$ and $j=1,2$, respectively.
+\begin{table}[ht]
+\centering
+\caption{Costs at the cycle roots.}\label{tab}
+\smallskip
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Condition & $B_v$ & Earlier cycle neighbors needed & Lower bound on $Z_v$\\
+\midrule
+$r_v\le0$ & $b_v$ & 0 & 1\\
+$r_v=1$ & $b_v$ & 1 & 1\\
+$r_v=2$ & $b_v$ & 2 & $q-1$\\
+$r_v\ge3$ & $b_v+1$ & 0 & $q-2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{tight}
+Suppose $q\ge3$ and $v\in C$.
+If $r_v=2$ and $Z_v=q-1$, then $b_v=0$.
+If $r_v=1$ and $b_v>0$, then
+\begin{equation}\label{one}
+ Z_v\ge q-2,\qquad Z_v=q-2\implies b_v=1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $r_v=2$, we have $Z_v\ge1+u\ge q-1+(q-2)f$.
+Equality at $q-1$ forces $f=0$, $u=q-2$ and $z_w=1$ throughout.
+All children have difference one and hence cost zero by \eqref{positive}.
+
+For $r_v=1$ and $b_v>0$, if $f=0$, a positive-cost child has
+difference one, giving $Z_v\ge q$ by \eqref{positive}. Otherwise
+$Z_v\ge1+u\ge(q-2)f$ by \eqref{degree}. Equality at $q-2$ requires
+$f=1$, $u=q-3$ and $z_w=\delta_w$ for every child. The child with
+difference zero costs one by \eqref{zero}, and the others cost zero
+by \eqref{positive}.
+\end{proof}
+
+\section{Ordering the cycle}
+Let $m$ count the roots with $r_v\le0$ or $r_v\ge3$. They can all
+be placed first at cost $B_v$ each. Let $k$ count the roots with
+$r_v=2$ and $\ell$ those with $r_v=1$. Thus $m+k+\ell=c\ge3$.
+We use $h=\hh$ throughout this section. Whenever we select another
+root to place early, we allow one extra seed for it. Equation~\eqref{order}
+realizes every order below by a certificate in the full graph.
+
+\subsection{Proportions above one half}
+Suppose $q=2$. Table~\ref{tab} gives $n\ge2B+k+\ell$. If $m>0$,
+placing the first $m$ roots leaves paths, possibly including isolated
+vertices. On each path select vertices in even positions. This covers
+every path edge, so after the selected roots are placed, every remaining
+root has both cycle neighbors earlier. If $m=0$, take the odd positions
+in a cyclic listing to cover the edges of the whole cycle. In either case,
+\[
+ h\le B+\ceil{(k+\ell)/2}\le\ceil{n/2}.
+\]
+
+\subsection{A root can be placed first at no extra cost}
+Assume now that $q\ge3$ and $m>0$. Place the $m$ roots first.
+Consider each arc between successive placed roots, using the same root
+at both ends when $m=1$. List just the $k_i$ roots on the interior
+of arc $i$ with $r_v=2$, in order. Select the even positions in this list
+and place them next.
+
+Every maximal run of roots with $r_v=1$ now has a placed neighbor at
+one end. Indeed, in the list augmented by the two endpoints, no two
+successive entries are both unplaced. This includes arcs with $k_i=0$.
+Order each run starting at a placed neighbor. Each remaining root with
+$r_v=2$ now has two earlier neighbors. Hence
+$h\le B+\sum_i\floor{k_i/2}\le B+\floor{k/2}$. Each of the first
+$m$ roots has $Z_v\ge1$, so
+\[
+ n\ge qB+1+(q-1)k\ge q\bigl(B+\floor{k/2}\bigr)+1\ge qh+1.
+\]
+
+\subsection{Starting with a root that requires both neighbors}
+Suppose $q\ge3$, $m=0$ and $k>0$. List the $k$ roots with $r_v=2$
+cyclically, selecting odd positions. If $k=1$ this places the only
+such root, and if $k=2$ it places one of the two. As before, each run
+with $r_v=1$ can proceed from a selected end, after which the remaining
+roots can be placed. Consequently
+\[
+ h\le H:=B+\ceil{k/2},\qquad
+ n-qH\ge(q-1)k+\ell-q\ceil{k/2}.
+\]
+For $k=2a\ge2$, the right side is $(q-2)a+\ell\ge1$.
+For $k=2a+1$ it is $(q-2)a-1+\ell$. If $a=0$ then $\ell\ge2$
+because $c\ge3$. If $a\ge1$ the expression is nonnegative and vanishes
+only for $q=3$, $a=1$, $\ell=0$.
+
+Thus $n\ge qh+1$ unless $n=qH$ in this last configuration.
+In that case the cycle is a triangle and all three roots have
+$r_v=2$ and $Z_v=q-1$. Lemma~\ref{tight} gives $b_v=0$ at every root.
+Hence $B=0$, $n=6$ and $h\le H=2$, which is within the tree bound.
+
+\subsection{Every root requires one neighbor}
+Suppose $q\ge3$ and $\ell=c$. In any order the first cycle root costs
+one extra seed. Placing the roots in cyclic order attains this cost,
+so $h=B+1$. If $B=0$ this gives $h=1$. Otherwise pick a root with
+$b_v>0$. By \eqref{one} at this root and $Z_v\ge1$ elsewhere,
+\begin{equation}\label{triangle}
+ n-qB\ge(q-2)+(c-1)\ge q.
+\end{equation}
+Strict inequality $n-qB>q$ gives $n\ge qh+1$. Equality throughout
+\eqref{triangle} forces a triangle, $Z_v=q-2$ and $b_v=1$ at the chosen
+root, and $Z_v=1$ at both other roots.
+
+For $q\ge4$ those two roots must have zero cost by \eqref{one}, giving
+$B=1$, $n=2q$ and $h=2$. For $q=3$, all three values of $Z_v$ are one.
+By \eqref{one}, each $b_v$ is either zero or one. Thus $B\in\{1,2,3\}$,
+and the only possible pairs $(n,h)$ are $(6,2)$, $(9,3)$ and $(12,4)$.
+The restriction on positive cost in Lemma~\ref{tight} is what prevents
+larger orders in this equality case.
+
+\subsection{Combining the bounds}
+For $q\ge3$, we have $h\le\floor{(n-1)/q}$ except possibly when
+$h=1$, when $n=2q$ and $h\le2$, or when $q=3$ and $(n,h)$ is
+$(9,3)$ or $(12,4)$. Thus $n<2q$ gives $h\le1$ and $2q\le n\le3q$
+gives $h\le2$ apart from the order-nine exception for $q=3$.
+For $n\ge3q+1$ the floor bound applies apart from the order-twelve
+exception for $q=3$. Together with $q=2$, this proves the upper bounds
+in \eqref{uni}.
+
+\section{A check of the tree maximum}
+For completeness we recover the upper bounds of \eqref{tree} by the same
+recursion. Root a tree $T$ of order $n\ge2$ at a leaf. The subtree of
+its only child has size $n-1$ and data $(a,\delta,z)$ as in
+Lemma~\ref{size}, since every vertex below the root has one outside
+parent for its own subtree. The root has threshold one. Applying
+\eqref{entry} there with $e=i=0$ gives
+\[
+ h_\rho(T)=a+\delta,\qquad n=1+qa+z.
+\]
+Indeed the proof of Lemma~\ref{cost} also permits a root without outside
+neighbors. If $\delta=0$, then $n\ge1+qh_\rho(T)$. If $\delta=1$ and
+$q=2$, then $z\ge1$ gives $n\ge2h_\rho(T)$. For $\delta=1$ and $q\ge3$,
+either $a=0$ and $h_\rho(T)=1$, or \eqref{positive} gives
+$n\ge qh_\rho(T)$ with equality possible only when $a=1$ and
+$h_\rho(T)=2$. These inequalities give all four upper bounds.
+
+For $q=2$ every vertex of the path $P_n$ needs all of its neighbors.
+The seeds must cover each edge, since if both ends start inactive,
+each must wait for the other. Conversely any vertex cover
+succeeds in one round. The edges in odd positions are disjoint, and the
+vertices in even positions form a cover, giving $\floor{n/2}$.
+For $q\ge3$ and $n<2q$, one seed suffices on $P_n$ and the empty set
+fails. We give the other tree examples together with their unicyclic
+extensions below.
+
+\section{Sharp examples}
+A nonempty vertex set $F$ is \emph{resistant} if
+$|N_G(v)\setminus F|<t_v$ for every $v\in F$
+\cite[Definition 1 and Lemma 1]{CM}. Every contagious set meets $F$.
+Otherwise, in the first round in which a vertex of $F$ activates, all
+of its supporting neighbors would have to lie outside $F$, an
+impossibility. Thus disjoint resistant sets give a lower bound on the
+number of seeds. We use only this implication on unicyclic graphs.
+
+\paragraph{Cycles.}
+If $q=2$, every vertex of $C_n$ has threshold two. As for the path,
+the contagious sets are precisely the vertex covers. Each vertex covers
+two edges, and taking the vertices in odd positions around the
+cycle achieves $\ceil{n/2}$. If $q\ge3$ and $n<2q$, use $C_n$ again.
+Every vertex has threshold one. One seed succeeds and zero seeds fail.
+
+\newpage
+\paragraph{Joining two leaves of an extremal tree.}
+Assume $q\ge3$. We start from the two trees of
+Choi and McDevitt \cite[Section 4.3, Cases 3 and 4]{CM}. In each tree we
+join two leaves of a common neighbor $x_1$. Such leaves exist since
+$q-1\ge2$. The added edge forms a triangle with the two existing leaf edges.
+Since we add just one edge to a tree, this is the only cycle.
+In both constructions, each designated vertex $x_i$ has degree $q$
+and threshold two because
+$1<\rho q\le q/(q-1)<2$. All vertices of degree one or two have
+threshold one, including the two leaves after their degrees increase.
+
+For $2q\le n\le3q$, take a path with distinct endpoints $x_1,x_2$
+and $n-2q$ internal vertices. Attach $q-1$ leaves to each endpoint.
+The resulting order is $2+(n-2q)+2(q-1)=n$. Each set consisting of
+$x_i$ and its $q-1$ attached vertices is resistant. Only $x_i$ has
+an outside neighbor, and it has just one. These two disjoint sets
+force two seeds, and seeding both endpoints activates the attached
+vertices and the whole path. This includes $n=2q$, when the endpoints
+are adjacent.
+
+For $n\ge3q+1$, set $d=\floor{(n-1)/q}$ and $a=n-1-dq$. Join a
+vertex $y$ to $d$ distinct vertices $x_i$, attach $q-1$ leaves to each
+$x_i$, and subdivide $yx_1$ exactly $a$ times. The order is $1+dq+a=n$.
+The $d$ sets consisting of each $x_i$ and its attached vertices are
+again disjoint and resistant. Seeding the $d$ vertices $x_i$ activates
+all attached vertices and then, along the subdivided edge, all
+subdivision vertices. At that point every neighbor of $y$ is active,
+which suffices for any threshold $t_y\le d$.
+
+In both examples the resistant sets and seed choices also work before
+adding the edge. This completes the lower bounds for \eqref{tree}.
+The added edge attains the unicyclic maximum throughout these ranges
+except at the two orders treated next.
+
+\paragraph{The exceptions at orders nine and twelve.}
+Let $q=3$ and $j\in\{2,3\}$. Choose $j$ distinct vertices of a triangle
+and join each to its own new center with two new leaves. The resulting
+graph has order $3+3j$ and its only cycle is the triangle. Vertices
+of degree three have threshold two, and the others have threshold one.
+Each center with its leaves is resistant. The triangle itself is
+resistant as well. Each chosen triangle vertex has just one neighbor
+outside the triangle, and every unchosen vertex of the triangle has
+none. These $j+1$ disjoint sets rule out every smaller seed set.
+Conversely, seed the centers and any one triangle vertex. Each remaining
+triangle vertex now sees the seeded triangle vertex and, if needed,
+its own center. The leaves see their centers. Thus $h_\rho(G)=j+1$,
+giving three seeds at order nine and four at order twelve.
+This completes the proof of Theorem~\ref{main}.\hfill$\square$
+
+\paragraph{Formalization.}
+The Lean theorem \texttt{P268.extremal} proves both maxima for $n\ge3$.
+It uses closure under the activation rule to verify schedules. For
+$2q<n$ and $q\ge3$, a convenient alternative to subdivision is to
+take $d=M_\rho(n)$ stars with $q-1$ leaves each, join their centers
+to a vertex $y$, and attach the remaining $n-1-dq$ leaves to $y$.
+The same $d$ disjoint resistant sets survive, with or without the
+edge joining two leaves at $x_1$. The upper bounds therefore suffice
+to certify sharpness outside the exceptions.
+
+\paragraph{Contributions and AI assistance.}
+Bowen Zuo provided the ideas, decisions and methods and coordinated
+the research. Xiaojuan Luo oversaw the research direction.
+AI was responsible for writing code and other tasks, including
+preparing the English manuscript.
+
+\begin{thebibliography}{1}
+\bibitem{CM} Jeong-Ok Choi and Collin McDevitt.
+\emph{Minimum Contagious Sets in Trees with Degree-Proportional Thresholds}.
+\href{https://arxiv.org/abs/2610.35745v1}{arXiv:2610.35745v1}
+[math.CO], 26 October 2026.
+\end{thebibliography}
+\end{document}
